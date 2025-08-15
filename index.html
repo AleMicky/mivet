@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Vet — Reservas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 25px -5px rgba(0,0,0,.10), 0 8px 10px -6px rgba(0,0,0,.10)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .modal-open { overflow: hidden; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden p-3 rounded-xl shadow-soft bg-white border border-slate-200 text-sm"></div>
+
+  <!-- Login -->
+  <main id="loginView" class="min-h-screen grid place-items-center p-6">
+    <section class="w-full max-w-sm bg-white rounded-2xl shadow-soft border border-slate-200 p-7">
+      <div class="flex items-center gap-3 mb-6">
+        <span class="inline-grid place-items-center h-10 w-10 rounded-xl bg-primary-100 text-primary-700">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-6 w-6" fill="currentColor"><path d="M16.5 3.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0m-8.5 1A2.5 2.5 0 1 0 5 7a2.5 2.5 0 0 0 3-2.5M21 10.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0M7.5 10.5a2.5 2.5 0 1 0-5 0a2.5 2.5 0 0 0 5 0"/><path d="M12 12c-3.866 0-7 2.134-7 5c0 1.657 1.79 3 4 3c1.426 0 2.68-.497 3.373-1.248c.194-.21.514-.21.707 0C13.773 19.503 15.027 20 16.454 20C18.664 20 20.454 18.657 20.454 17c0-2.866-3.134-5-7-5Z"/></svg>
+        </span>
+        <h1 class="text-2xl font-bold">Mi Vet</h1>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Demo con login y gestión de <strong>reservas</strong>.</p>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-sm mb-1">Correo</label>
+          <input id="email" type="email" class="w-full rounded-xl border border-slate-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="admin@mivet.com" required />
+        </div>
+        <div>
+          <label class="block text-sm mb-1">Contraseña</label>
+          <input id="password" type="password" class="w-full rounded-xl border border-slate-300 p-2.5 focus:outline-none focus:ring-2 focus:ring-primary-400" placeholder="123456" required />
+        </div>
+        <button class="w-full py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold">Iniciar sesión</button>
+        <p class="text-xs text-slate-500">Demo: <span class="font-mono">admin@mivet.com</span> / <span class="font-mono">123456</span></p>
+      </form>
+    </section>
+  </main>
+
+  <!-- App -->
+  <div id="app" class="hidden min-h-screen">
+    <!-- Topbar -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 lg:px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="inline-grid place-items-center h-9 w-9 rounded-lg bg-primary-100 text-primary-700">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor"><path d="M16.5 3.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0m-8.5 1A2.5 2.5 0 1 0 5 7a2.5 2.5 0 0 0 3-2.5M21 10.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0M7.5 10.5a2.5 2.5 0 1 0-5 0a2.5 2.5 0 0 0 5 0"/><path d="M12 12c-3.866 0-7 2.134-7 5c0 1.657 1.79 3 4 3c1.426 0 2.68-.497 3.373-1.248c.194-.21.514-.21.707 0C13.773 19.503 15.027 20 16.454 20C18.664 20 20.454 18.657 20.454 17c0-2.866-3.134-5-7-5Z"/></svg>
+          </span>
+          <h2 class="text-lg font-semibold">Mi Vet</h2>
+          <nav class="ml-4 hidden md:flex items-center gap-1">
+            <button data-tab="dashboard" class="tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Inicio</button>
+            <button data-tab="reservas" class="tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Reservas</button>
+            <button data-tab="clientes" class="tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Clientes/Mascotas</button>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="globalSearch" placeholder="Buscar reserva…" class="hidden md:block w-64 rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-400" />
+          <div class="relative">
+            <button id="userMenuBtn" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100">
+              <span class="h-8 w-8 rounded-full bg-primary-600 text-white grid place-items-center font-semibold">A</span>
+              <span class="text-sm">admin@mivet.com</span>
+            </button>
+            <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl border border-slate-200 shadow-soft p-2">
+              <button id="logoutBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-sm">Cerrar sesión</button>
+              <button id="seedBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-sm">Reiniciar datos demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="md:hidden border-t border-slate-200">
+        <nav class="max-w-6xl mx-auto px-4 lg:px-6 py-2 flex items-center gap-2">
+          <button data-tab="dashboard" class="tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Inicio</button>
+          <button data-tab="reservas" class="tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Reservas</button>
+          <button data-tab="clientes" class="tab px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100">Clientes/Mascotas</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="max-w-6xl mx-auto p-4 lg:p-6">
+      <!-- Dashboard -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft">
+            <p class="text-sm text-slate-500">Reservas hoy</p>
+            <p id="statToday" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft">
+            <p class="text-sm text-slate-500">Próximas 24h</p>
+            <p id="stat24" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft">
+            <p class="text-sm text-slate-500">Clientes</p>
+            <p id="statClients" class="text-3xl font-bold">0</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft">
+            <p class="text-sm text-slate-500">Mascotas</p>
+            <p id="statPets" class="text-3xl font-bold">0</p>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft">
+          <h3 class="text-lg font-semibold mb-4">Próximas reservas</h3>
+          <div id="upcomingList" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- Reservas -->
+      <section id="tab-reservas" class="tab-panel hidden">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+          <h3 class="text-lg font-semibold">Reservas</h3>
+          <div class="flex items-center gap-2">
+            <input id="resDateFilter" type="date" class="rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-400" />
+            <button id="addResBtn" class="px-3 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white">Nueva reserva</button>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left p-3">Fecha/Hora</th>
+                <th class="text-left p-3">Cliente</th>
+                <th class="text-left p-3">Mascota</th>
+                <th class="text-left p-3">Servicio</th>
+                <th class="text-left p-3">Estado</th>
+                <th class="text-left p-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="resTable" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Clientes/Mascotas -->
+      <section id="tab-clientes" class="tab-panel hidden">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+          <h3 class="text-lg font-semibold">Clientes y Mascotas</h3>
+          <div class="flex items-center gap-2">
+            <input id="cliSearch" placeholder="Buscar cliente…" class="w-64 rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary-400" />
+            <button id="addClientBtn" class="px-3 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white">Nuevo cliente</button>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left p-3">Cliente</th>
+                <th class="text-left p-3">Teléfono</th>
+                <th class="text-left p-3">Mascotas</th>
+                <th class="text-left p-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cliTable" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- BACKDROP -->
+  <div id="backdrop" class="hidden fixed inset-0 bg-black/30 z-40"></div>
+
+  <!-- MODALS -->
+  <!-- Reserva Modal -->
+  <div id="resModal" class="hidden fixed inset-0 z-50 grid place-items-center p-4">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-soft border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h4 id="resModalTitle" class="font-semibold">Nueva reserva</h4>
+        <button class="p-2" onclick="closeResModal()">✕</button>
+      </div>
+      <form id="resForm" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="hidden" id="resId" />
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Cliente</label>
+          <select id="resClient" class="w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Mascota</label>
+          <select id="resPet" class="w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Fecha</label>
+          <input id="resDate" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Hora</label>
+          <input id="resTime" type="time" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Servicio</label>
+          <input id="resService" placeholder="Consulta, Vacuna, Baño…" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2">
+          <button type="button" class="px-3 py-2 rounded-lg border" onclick="closeResModal()">Cancelar</button>
+          <button class="px-3 py-2 rounded-lg bg-primary-600 text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cliente Modal -->
+  <div id="cliModal" class="hidden fixed inset-0 z-50 grid place-items-center p-4">
+    <div class="w-full max-w-xl bg-white rounded-2xl shadow-soft border border-slate-200">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h4 id="cliModalTitle" class="font-semibold">Nuevo cliente</h4>
+        <button class="p-2" onclick="closeCliModal()">✕</button>
+      </div>
+      <form id="cliForm" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input type="hidden" id="cliId" />
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Nombre del cliente</label>
+          <input id="cliName" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Teléfono</label>
+          <input id="cliPhone" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Correo</label>
+          <input id="cliEmail" type="email" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Mascota (nombre)</label>
+          <input id="petName" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Especie</label>
+          <select id="petSpecies" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option>Canino</option>
+            <option>Felino</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Raza</label>
+          <input id="petBreed" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2">
+          <button type="button" class="px-3 py-2 rounded-lg border" onclick="closeCliModal()">Cancelar</button>
+          <button class="px-3 py-2 rounded-lg bg-primary-600 text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- Utils
+    const dateOnly = (d)=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+    const addDays = (n)=>{const d=new Date(); d.setDate(d.getDate()+n); return dateOnly(d)}
+    const showToast = (msg)=>{const el=document.getElementById('toast'); el.textContent=msg; el.classList.remove('hidden'); setTimeout(()=>el.classList.add('hidden'),2200)}
+
+    // --- Storage
+    const STORE='mivet-reservas-v1';
+    const SESSION='mivet-session';
+    const seed = ()=>({
+      clients:[
+        {id:'c1', name:'Carlos Gutiérrez', phone:'777-12345', email:'carlos@mail.com', pets:[{id:'p1', name:'Luna', species:'Canino', breed:'Mestizo'}]},
+        {id:'c2', name:'María López', phone:'777-54321', email:'maria@mail.com', pets:[{id:'p2', name:'Michi', species:'Felino', breed:'Persa'}]}
+      ],
+      reservations:[
+        {id:'r1', clientId:'c1', petId:'p1', date: dateOnly(new Date()), time:'10:00', service:'Vacuna', status:'Programada'},
+        {id:'r2', clientId:'c2', petId:'p2', date: addDays(1), time:'15:30', service:'Control', status:'Programada'}
+      ]
+    })
+    const load = ()=>{ const raw=localStorage.getItem(STORE); if(!raw){ const s=seed(); localStorage.setItem(STORE, JSON.stringify(s)); return s } try{return JSON.parse(raw)}catch{ return seed() }}
+    const save = (st)=> localStorage.setItem(STORE, JSON.stringify(st))
+
+    let state = load()
+
+    // --- Auth & layout
+    const loginView = document.getElementById('loginView')
+    const app = document.getElementById('app')
+
+    const isLogged = ()=> localStorage.getItem(SESSION)==='ok'
+    const setLogged = (v)=> v? localStorage.setItem(SESSION,'ok') : localStorage.removeItem(SESSION)
+
+    function switchView(){
+      if(isLogged()){ loginView.classList.add('hidden'); app.classList.remove('hidden'); renderAll(); setActive('dashboard') }
+      else { app.classList.add('hidden'); loginView.classList.remove('hidden') }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e)=>{
+      e.preventDefault()
+      const email=document.getElementById('email').value.trim()
+      const pass=document.getElementById('password').value.trim()
+      if(email==='admin@mivet.com' && pass==='123456'){ setLogged(true); switchView(); showToast('¡Bienvenido a Mi Vet!') } else { showToast('Credenciales inválidas') }
+    })
+
+    document.getElementById('userMenuBtn').addEventListener('click', ()=>{
+      document.getElementById('userMenu').classList.toggle('hidden')
+    })
+    window.addEventListener('click',(e)=>{ if(!document.getElementById('userMenuBtn').contains(e.target)) document.getElementById('userMenu').classList.add('hidden') })
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{ setLogged(false); switchView() })
+    document.getElementById('seedBtn').addEventListener('click', ()=>{ localStorage.removeItem(STORE); state=load(); renderAll(); showToast('Datos demo reiniciados') })
+
+    // Tabs
+    const tabs=[...document.querySelectorAll('.tab')]
+    tabs.forEach(b=> b.addEventListener('click', ()=> setActive(b.dataset.tab)))
+    function setActive(id){
+      document.querySelectorAll('.tab-panel').forEach(p=> p.classList.add('hidden'))
+      document.getElementById(`tab-${id}`).classList.remove('hidden')
+      tabs.forEach(b=> b.classList.toggle('bg-slate-100', b.dataset.tab===id))
+    }
+
+    // Search (reservas)
+    document.getElementById('globalSearch').addEventListener('input', e=>{
+      const q=e.target.value.toLowerCase()
+      const out = state.reservations.filter(r=>{
+        const c=state.clients.find(x=>x.id===r.clientId)
+        const p=c?.pets.find(x=>x.id===r.petId)
+        return `${c?.name||''} ${p?.name||''} ${r.service||''}`.toLowerCase().includes(q)
+      })
+      renderRes(out)
+    })
+
+    // ---------- DASHBOARD ----------
+    function renderDashboard(){
+      const today=dateOnly(new Date())
+      const todayList=state.reservations.filter(r=> r.date===today)
+      document.getElementById('statToday').textContent = todayList.length
+
+      const next24=state.reservations.filter(r=>{
+        const dt=new Date(`${r.date}T${r.time||'00:00'}`); const diff=(dt - new Date())/36e5; return diff>=0 && diff<=24
+      })
+      document.getElementById('stat24').textContent = next24.length
+
+      const clients=state.clients.length
+      const pets=state.clients.reduce((acc,c)=> acc + (c.pets?.length||0), 0)
+      document.getElementById('statClients').textContent = clients
+      document.getElementById('statPets').textContent = pets
+
+      const upcoming=[...state.reservations].sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time)).slice(0,6)
+      const html = upcoming.map(r=>{
+        const c=state.clients.find(x=>x.id===r.clientId)
+        const p=c?.pets.find(x=>x.id===r.petId)
+        return `<div class='py-3 flex items-center justify-between'>
+          <div>
+            <p class='font-medium'>${r.date} ${r.time||''} — ${p?.name||''}</p>
+            <p class='text-sm text-slate-500'>${c?.name||''} • ${r.service||''}</p>
+          </div>
+          <span class='text-xs px-2 py-1 rounded-full ${badge(r.status)}'>${r.status}</span>
+        </div>`
+      }).join('')
+      document.getElementById('upcomingList').innerHTML = html || '<p class="text-sm text-slate-500">Sin reservas próximas.</p>'
+    }
+
+    function badge(status){
+      switch(status){
+        case 'Programada': return 'bg-blue-100 text-blue-700'
+        case 'Confirmada': return 'bg-emerald-100 text-emerald-700'
+        case 'Cancelada': return 'bg-red-100 text-red-700'
+        case 'Atendida': return 'bg-purple-100 text-purple-700'
+        default: return 'bg-slate-100 text-slate-700'
+      }
+    }
+
+    // ---------- RESERVAS ----------
+    document.getElementById('addResBtn').addEventListener('click', ()=> openResModal())
+    document.getElementById('resDateFilter').addEventListener('change', ()=> renderRes())
+
+    function renderRes(list){
+      let items = list || state.reservations.slice().sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time))
+      const qDate=document.getElementById('resDateFilter').value
+      if(qDate) items = items.filter(r=> r.date===qDate)
+      const tbody=document.getElementById('resTable')
+      tbody.innerHTML = items.map(r=>{
+        const c=state.clients.find(x=>x.id===r.clientId)
+        const p=c?.pets.find(x=>x.id===r.petId)
+        return `<tr>
+          <td class='p-3'>${r.date} ${r.time||''}</td>
+          <td class='p-3'>${c?.name||''}</td>
+          <td class='p-3 font-medium'>${p?.name||''}</td>
+          <td class='p-3'>${r.service||''}</td>
+          <td class='p-3'><span class='text-xs px-2 py-1 rounded-full ${badge(r.status)}'>${r.status}</span></td>
+          <td class='p-3 space-x-2'>
+            <button class='px-2 py-1 text-xs rounded border' onclick="editRes('${r.id}')">Editar</button>
+            <button class='px-2 py-1 text-xs rounded border' onclick="setResStatus('${r.id}','Confirmada')">Confirmar</button>
+            <button class='px-2 py-1 text-xs rounded border' onclick="setResStatus('${r.id}','Atendida')">Atendida</button>
+            <button class='px-2 py-1 text-xs rounded border text-red-600' onclick="setResStatus('${r.id}','Cancelada')">Cancelar</button>
+          </td>
+        </tr>`
+      }).join('') || `<tr><td class='p-3 text-sm text-slate-500' colspan='6'>Sin reservas.</td></tr>`
+    }
+
+    function populateResSelectors(){
+      const cliSel=document.getElementById('resClient')
+      const petSel=document.getElementById('resPet')
+      cliSel.innerHTML = state.clients.map(c=> `<option value='${c.id}'>${c.name}</option>`).join('')
+      const firstId=cliSel.value || state.clients[0]?.id
+      const pets = state.clients.find(c=> c.id===firstId)?.pets||[]
+      petSel.innerHTML = pets.map(p=> `<option value='${p.id}'>${p.name} (${p.species})</option>`).join('')
+      cliSel.onchange = ()=>{
+        const pets = state.clients.find(c=> c.id===cliSel.value)?.pets || []
+        petSel.innerHTML = pets.map(p=> `<option value='${p.id}'>${p.name} (${p.species})</option>`).join('')
+      }
+    }
+
+    function openResModal(id){
+      populateResSelectors()
+      const form=document.getElementById('resForm'); form.reset()
+      document.getElementById('resId').value=''
+      document.getElementById('resDate').value = dateOnly(new Date())
+      document.getElementById('resTime').value = '09:00'
+      document.getElementById('resService').value = ''
+      document.getElementById('resModalTitle').textContent = 'Nueva reserva'
+
+      if(id){
+        const r = state.reservations.find(x=> x.id===id)
+        document.getElementById('resId').value = r.id
+        document.getElementById('resClient').value = r.clientId
+        populateResSelectors()
+        document.getElementById('resPet').value = r.petId
+        document.getElementById('resDate').value = r.date
+        document.getElementById('resTime').value = r.time||''
+        document.getElementById('resService').value = r.service||''
+        document.getElementById('resModalTitle').textContent = 'Editar reserva'
+      }
+
+      document.getElementById('resModal').classList.remove('hidden')
+      document.getElementById('backdrop').classList.remove('hidden')
+      document.body.classList.add('modal-open')
+    }
+    function closeResModal(){
+      document.getElementById('resModal').classList.add('hidden')
+      document.getElementById('backdrop').classList.add('hidden')
+      document.body.classList.remove('modal-open')
+    }
+
+    document.getElementById('resForm').addEventListener('submit', (e)=>{
+      e.preventDefault()
+      const id = document.getElementById('resId').value || `r${crypto.randomUUID()}`
+      const res = {
+        id,
+        clientId: document.getElementById('resClient').value,
+        petId: document.getElementById('resPet').value,
+        date: document.getElementById('resDate').value,
+        time: document.getElementById('resTime').value,
+        service: document.getElementById('resService').value.trim(),
+        status: 'Programada'
+      }
+      const idx = state.reservations.findIndex(x=> x.id===id)
+      if(idx>=0) state.reservations[idx] = { ...state.reservations[idx], ...res }
+      else state.reservations.push(res)
+      save(state); renderRes(); renderDashboard(); closeResModal(); showToast('Reserva guardada')
+    })
+
+    function editRes(id){ openResModal(id) }
+    function setResStatus(id,status){ const r=state.reservations.find(x=>x.id===id); if(!r) return; r.status=status; save(state); renderRes(); renderDashboard(); showToast(`Reserva ${status.toLowerCase()}`) }
+
+    // ---------- CLIENTES ----------
+    document.getElementById('addClientBtn').addEventListener('click', ()=> openCliModal())
+    document.getElementById('cliSearch').addEventListener('input', (e)=>{
+      const q=e.target.value.toLowerCase()
+      const out = state.clients.filter(c=> c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.email.toLowerCase().includes(q))
+      renderClients(out)
+    })
+
+    function renderClients(list){
+      const items = list || state.clients
+      const tbody=document.getElementById('cliTable')
+      tbody.innerHTML = items.map(c=> `<tr>
+        <td class='p-3 font-medium'>${c.name}</td>
+        <td class='p-3'>${c.phone||''}</td>
+        <td class='p-3'>${(c.pets||[]).map(p=> p.name).join(', ')}</td>
+        <td class='p-3 space-x-2'>
+          <button class='px-2 py-1 text-xs rounded border' onclick="openCliModal('${c.id}')">Editar</button>
+          <button class='px-2 py-1 text-xs rounded border text-red-600' onclick="deleteClient('${c.id}')">Eliminar</button>
+          <button class='px-2 py-1 text-xs rounded border' onclick="quickReserve('${c.id}')">Reservar</button>
+        </td>
+      </tr>`).join('') || `<tr><td class='p-3 text-sm text-slate-500' colspan='4'>Sin clientes.</td></tr>`
+    }
+
+    function openCliModal(id){
+      const form=document.getElementById('cliForm'); form.reset();
+      document.getElementById('cliId').value=''
+      document.getElementById('cliModalTitle').textContent = id? 'Editar cliente':'Nuevo cliente'
+      if(id){
+        const c=state.clients.find(x=> x.id===id)
+        document.getElementById('cliId').value=c.id
+        document.getElementById('cliName').value=c.name
+        document.getElementById('cliPhone').value=c.phone||''
+        document.getElementById('cliEmail').value=c.email||''
+        const pet=(c.pets&&c.pets[0])||{name:'',species:'Canino',breed:''}
+        document.getElementById('petName').value=pet.name||''
+        document.getElementById('petSpecies').value=pet.species||'Canino'
+        document.getElementById('petBreed').value=pet.breed||''
+      }
+      document.getElementById('cliModal').classList.remove('hidden')
+      document.getElementById('backdrop').classList.remove('hidden')
+      document.body.classList.add('modal-open')
+    }
+    function closeCliModal(){
+      document.getElementById('cliModal').classList.add('hidden')
+      document.getElementById('backdrop').classList.add('hidden')
+      document.body.classList.remove('modal-open')
+    }
+
+    document.getElementById('cliForm').addEventListener('submit', (e)=>{
+      e.preventDefault()
+      const id=document.getElementById('cliId').value || `c${crypto.randomUUID()}`
+      const client={
+        id,
+        name: document.getElementById('cliName').value.trim(),
+        phone: document.getElementById('cliPhone').value.trim(),
+        email: document.getElementById('cliEmail').value.trim(),
+        pets: [{ id: document.getElementById('cliId').value? (state.clients.find(x=>x.id===id)?.pets?.[0]?.id||`p${crypto.randomUUID()}`) : `p${crypto.randomUUID()}`, name: document.getElementById('petName').value.trim(), species: document.getElementById('petSpecies').value, breed: document.getElementById('petBreed').value.trim() }]
+      }
+      const idx=state.clients.findIndex(x=> x.id===id)
+      if(idx>=0) state.clients[idx]=client; else state.clients.push(client)
+      save(state); renderClients(); renderDashboard(); closeCliModal(); showToast('Cliente guardado')
+    })
+
+    function deleteClient(id){
+      if(!confirm('¿Eliminar cliente y sus reservas?')) return
+      state.clients = state.clients.filter(c=> c.id!==id)
+      state.reservations = state.reservations.filter(r=> r.clientId!==id)
+      save(state); renderClients(); renderRes(); renderDashboard(); showToast('Cliente eliminado')
+    }
+
+    function quickReserve(clientId){
+      openResModal()
+      document.getElementById('resClient').value = clientId
+      populateResSelectors()
+    }
+
+    // --- Render All
+    function renderAll(){ renderDashboard(); renderRes(); renderClients() }
+
+    // Init
+    switchView()
+  </script>
+</body>
+</html>
